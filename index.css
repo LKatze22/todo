@@ -19,6 +19,7 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 .stat .icon{display:flex}.stat svg{width:15px;height:15px}.stat small{display:none;color:var(--muted);font-weight:500}
 .done-icon{color:var(--ok)}.open-icon{color:var(--brand)}.total-icon{color:var(--muted)}
 .btn,.add-btn.primary,.fab{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+.btn,.add-btn,.icon-btn{position:relative;overflow:hidden}
 .btn{display:flex;align-items:center;gap:6px;padding:0 16px;height:40px;border-radius:12px;font-weight:600;transition:transform .15s,filter .2s}
 .btn:hover{filter:brightness(1.1)}.btn:active,.fab:active,.add-btn:active{transform:scale(.96)}
 .icon-btn{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)}
@@ -50,10 +51,10 @@ body:not(.light-mode) .moon,body.light-mode .sun{display:none}
 .add-btn{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;background:var(--surface2);font-weight:600;transition:transform .15s}
 .todo-list-container>.add-btn{flex:0 0 52px;padding:0;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
 .todo-list{flex:1 1 100%;list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-.todo-list:empty::before{content:"Nothing here yet. Add your first task above.";text-align:center;color:var(--muted);padding:16px 0;font-size:.95rem}
+.todo-list:empty::before{display:block;animation:float 3s ease-in-out infinite;content:"Nothing here yet. Add your first task above.";text-align:center;color:var(--muted);padding:16px 0;font-size:.95rem}
 
 /* Aufgaben */
-.todo{display:flex;align-items:flex-start;gap:12px;background:var(--surface2);border-radius:14px;padding:10px 10px 10px 12px;animation:in .3s both}
+.todo{display:flex;align-items:flex-start;gap:12px;background:var(--surface2);border-radius:14px;padding:10px 10px 10px 12px;transition:background .2s}
 .checkbox-wrapper{position:relative;width:32px;height:32px;flex:none}
 .todo__state{position:absolute;left:-6px;top:-6px;width:44px;height:44px;margin:0;opacity:0;cursor:pointer;z-index:2}
 .todo__icon{position:absolute;inset:0;width:32px;height:32px;pointer-events:none}
@@ -102,6 +103,55 @@ body:not(.light-mode) .todo_date img{content:url(calendar-white.svg)}
 footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:36px}
 .footer-link{color:var(--brand);text-decoration:none}.footer-link:hover{text-decoration:underline}
 
+/* Motion: only on real changes, short and eased */
+.list-header,.todo-list-container{animation:in .45s cubic-bezier(.2,.8,.2,1) both;scroll-margin-top:92px}
+#lists-container>:nth-child(3),#lists-container>:nth-child(4){animation-delay:.06s}
+#lists-container>:nth-child(5),#lists-container>:nth-child(6){animation-delay:.12s}
+.todo.enter{animation:enter .35s cubic-bezier(.2,.8,.2,1)}
+.todo.removing{overflow:hidden;pointer-events:none;animation:leave .26s ease-in forwards}
+.checkbox-wrapper.pop{animation:tick .4s cubic-bezier(.2,.9,.3,1.4)}
+.count.bump{display:inline-block;animation:bump .35s ease-out}
+.todo__notes:not(.hidden){animation:in .25s ease-out both}
+.modal[style*="flex"]{animation:fade .2s ease-out}
+.fab{animation:pop .4s .25s cubic-bezier(.2,.9,.3,1.2) both}
+body.theme-anim *{transition:background-color .35s,color .35s,border-color .35s!important}
+body.theme-anim .icon-btn svg{animation:spin .5s cubic-bezier(.2,.9,.3,1.2)}
+@media(hover:hover){.todo:hover{background:color-mix(in srgb,var(--surface2) 90%,var(--brand))}}
+@keyframes enter{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes leave{from{opacity:1;transform:none}to{opacity:0;transform:translateX(32px);max-height:0;padding-top:0;padding-bottom:0;margin-bottom:-8px}}
+@keyframes tick{45%{transform:scale(1.25)}}
+@keyframes bump{40%{transform:translateY(-3px) scale(1.25)}}
+@keyframes fade{from{opacity:0}}
+@keyframes spin{from{opacity:0;transform:rotate(-90deg) scale(.5)}}
+/* More motion */
+.top-bar{animation:down .5s cubic-bezier(.2,.8,.2,1)}
+.todo-logo-nav{animation:pop .6s .15s cubic-bezier(.2,.9,.3,1.4) both;transition:transform .5s cubic-bezier(.2,.9,.3,1.4)}
+.todo-logo-nav:hover{transform:rotate(-10deg) scale(1.1)}
+.stat{animation:in .5s both}.stat:nth-child(2){animation-delay:.07s}.stat:nth-child(3){animation-delay:.14s}
+.search-container{animation:in .5s .1s cubic-bezier(.2,.8,.2,1) both}
+.search-svg{transition:color .2s,transform .3s}.search-container:focus-within .search-svg{color:var(--brand);transform:translateY(-50%) scale(1.15)}
+.new-task,.task-date,.priority-select,.todo__edit,.todo__edit-date,.notes-input,.modal-content input,.search-input{transition:border-color .2s,box-shadow .25s}
+.new-task:focus,.task-date:focus,.priority-select:focus,.todo__edit:focus,.todo__edit-date:focus,.notes-input:focus,.modal-content input:focus,.search-input:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 22%,transparent)}
+.todo.editing .todo__edit,.todo.editing .todo__edit-date,.todo.editing .priority-select{animation:in .25s both}
+.todo-list-container>.add-btn svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}
+.todo-list-container>.add-btn:hover svg{transform:rotate(90deg)}
+.spark{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;z-index:5;animation:spark .6s cubic-bezier(.1,.7,.3,1) forwards}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.25;transform:scale(0);pointer-events:none;animation:ripple .55s ease-out forwards}
+.progress-container.complete .progress-bar{background:linear-gradient(90deg,var(--ok),var(--brand),var(--ok));background-size:200% 100%;animation:shimmer 1.8s linear infinite}
+.progress-container.complete .progress-text{color:var(--ok);font-weight:600;animation:pop .4s both}
+.removing-list{overflow:hidden;pointer-events:none;animation:leaveList .34s ease-in forwards}
+.fab::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--brand);opacity:0;animation:ring 3.6s 2.5s infinite;pointer-events:none}
+.fab svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}.fab:active svg{transform:rotate(90deg)}
+.search-highlight{animation:glow .7s ease-out}
+@media(hover:hover){.btn:hover,.icon-btn:hover{transform:translateY(-1px)}.stat{transition:transform .2s}.stat:hover{transform:translateY(-2px)}}
+@keyframes down{from{transform:translateY(-100%)}}
+@keyframes float{50%{transform:translateY(-4px)}}
+@keyframes spark{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes leaveList{to{opacity:0;transform:scale(.96);max-height:0;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;border-width:0}}
+@keyframes ring{0%{transform:scale(1);opacity:.55}50%,100%{transform:scale(1.55);opacity:0}}
+@keyframes glow{from{box-shadow:0 0 0 7px color-mix(in srgb,var(--brand) 45%,transparent)}}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @keyframes sheet{from{transform:translateY(100%)}to{transform:none}}

@@ -57,6 +57,8 @@ function loadFromStorage() {
 // ** Theme etc. **
 function toggleTheme() {
   const body = document.body;
+  body.classList.add("theme-anim");
+  setTimeout(() => body.classList.remove("theme-anim"), 450);
   const themeLabel = document.getElementById("theme-label");
   const themeCheckbox = document.getElementById("theme-checkbox");
   const mobileThemeCheckbox = document.getElementById("mobile-theme-checkbox");
@@ -183,6 +185,12 @@ function createCheckbox(completed = false) {
   svg.appendChild(checkPath);
 
   function animateCheckbox() {
+    wrapper.classList.remove("pop");
+    void wrapper.offsetWidth;
+    if (checkbox.checked) {
+      wrapper.classList.add("pop");
+      burst(wrapper);
+    }
     if (checkbox.checked) {
       boxPath.style.strokeDashoffset = "56.1053";
       boxPath.style.transitionDelay = "0s";
@@ -550,9 +558,15 @@ function createTodoList(listId) {
     });
 
     deleteBtn.addEventListener("click", () => {
-      todos.splice(idx, 1);
-      saveTodosAndList();
-      renderTodos();
+      if (li.classList.contains("removing")) return;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      li.style.maxHeight = li.offsetHeight + "px";
+      li.classList.add("removing");
+      setTimeout(() => {
+        todos.splice(idx, 1);
+        saveTodosAndList();
+        renderTodos();
+      }, calm ? 0 : 260);
     });
 
     mainDiv.append(
@@ -666,6 +680,8 @@ function createTodoList(listId) {
     });
     saveTodosAndList();
     renderTodos();
+    const newest = ul.lastElementChild;
+    if (newest) newest.classList.add("enter");
     input.value = "";
     dateInput.value = "";
     prioritySelect.value = "low";
@@ -704,7 +720,8 @@ function createTodoList(listId) {
     const done = todos.filter((t) => t.completed).length;
     const percent = todos.length ? Math.round((done / todos.length) * 100) : 0;
     progressBar.style.width = percent + "%";
-    progressText.textContent = percent + "% erledigt";
+    progressText.textContent = percent === 100 && todos.length ? "All done 🎉" : percent + "% erledigt";
+    progressContainer.classList.toggle("complete", percent === 100 && todos.length > 0);
   }
 
   addBtn.addEventListener("click", addTask);
@@ -794,9 +811,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     deleteBtn.addEventListener("click", () => {
       if (!confirm("Delete this list and all its tasks?")) return;
-      // Remove from DOM
-      header.remove();
-      todoListElement.remove();
+      // Remove from DOM (animated)
+      [header, todoListElement].forEach((el) => {
+        el.style.maxHeight = el.offsetHeight + "px";
+        el.classList.add("removing-list");
+        setTimeout(() => el.remove(), 340);
+      });
 
       // Remove from listsData array
       listsData = listsData.filter((l) => l.id !== id);
@@ -844,6 +864,8 @@ document.addEventListener("DOMContentLoaded", function () {
     saveToStorage(listsData);
     addList(id, name, []);
     listModal.style.display = "none";
+    const hdr = document.getElementById("list-header-" + id);
+    if (hdr) hdr.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   saveRenameBtn.addEventListener("click", (e) => {
@@ -921,6 +943,15 @@ function showNotification(message) {
   setTimeout(() => t.remove(), 2200);
 }
 
+function setCount(id, value) {
+  const el = document.getElementById(id);
+  if (!el || el.textContent === String(value)) return;
+  el.textContent = value;
+  el.classList.remove("bump");
+  void el.offsetWidth;
+  el.classList.add("bump");
+}
+
 function updateDashboard() {
   const lists = loadFromStorage(); // Array von Listen holen
   if (!lists) return;
@@ -937,9 +968,9 @@ function updateDashboard() {
 
   const open = total - done;
 
-  document.getElementById("total-count").textContent = total;
-  document.getElementById("done-count").textContent = done;
-  document.getElementById("open-count").textContent = open;
+  setCount("total-count", total);
+  setCount("done-count", done);
+  setCount("open-count", open);
 }
 
 document.onkeydown = function (e) {
@@ -975,3 +1006,36 @@ document.onkeydown = function (e) {
   sync();
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 })();
+
+// --- Extra motion helpers ---
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Small confetti burst when a task gets checked off
+function burst(host) {
+  if (reduceMotion()) return;
+  const colors = ["#27FDC7", "#0FC0F5", "#5b8def", "#9b59b6", "#f5b041"];
+  for (let i = 0; i < 9; i++) {
+    const p = document.createElement("i");
+    const angle = (Math.PI * 2 * i) / 9 + Math.random() * 0.5;
+    const dist = 22 + Math.random() * 16;
+    p.className = "spark";
+    p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+    p.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+    p.style.background = colors[i % colors.length];
+    host.appendChild(p);
+    setTimeout(() => p.remove(), 650);
+  }
+}
+
+// Ripple on buttons
+document.addEventListener("pointerdown", (e) => {
+  const b = e.target.closest(".btn, .add-btn, .icon-btn");
+  if (!b || reduceMotion()) return;
+  const r = b.getBoundingClientRect();
+  const size = Math.max(r.width, r.height) * 1.6;
+  const s = document.createElement("span");
+  s.className = "ripple";
+  s.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+  b.appendChild(s);
+  setTimeout(() => s.remove(), 600);
+});
