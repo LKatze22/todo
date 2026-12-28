@@ -1,19 +1,14 @@
 {
   "name": "To-do Listen",
   "short_name": "To-Do",
-  "theme_color": "#1e1f26",
-  "background_color": "#1e1f26",
-  "display": "fullscreen",
-  "orientation": "landscape",
-  "scope": "/",
-  "start_url": "/",
   "description": "A simple to-do list app to manage your tasks efficiently.",
-  "version": "1.0.0",
+  "lang": "de",
+  "theme_color": "#0e1014",
+  "background_color": "#0e1014",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
   "icons": [
-    {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

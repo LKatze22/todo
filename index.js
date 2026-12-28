@@ -327,8 +327,8 @@ function createTodoList(listId) {
   dateInput.type = "date";
   dateInput.className = "task-date";
 
-  const prioritySelect = document.createElement("select");
   document.createElement("label").textContent = "Priority:";
+  const prioritySelect = document.createElement("select");
   prioritySelect.className = "priority-select";
   ["low", "medium", "high"].forEach((level) => {
     const option = document.createElement("option");
@@ -396,6 +396,7 @@ function createTodoList(listId) {
     span.innerHTML = processTextForMentions(todo.text);
 
     // Date
+    document.createElement("label").textContent = "Due date:";
     const dateSpan = document.createElement("span");
     dateSpan.className = "todo_date";
 
@@ -735,16 +736,6 @@ document.addEventListener("DOMContentLoaded", function () {
   if (localStorage.getItem("favoriteColor")) {
     setBackgroundColor(localStorage.getItem("favoriteColor"));
   }
-  if (localStorage.getItem("whiteTodoBg") === "1") {
-    document.body.classList.add("white-todo-bg");
-    document.getElementById("whiteTodosBtn").classList.add("active");
-    document.getElementById("whiteTodosBtn").textContent = "Off";
-  }
-  if (localStorage.getItem("whiteTodoInputsBg") === "1") {
-    document.body.classList.add("white-todoInputs-bg");
-    document.getElementById("whiteInputsBtn").classList.add("active");
-    document.getElementById("whiteInputsBtn").textContent = "Off";
-  }
 
   // --- localStorage laden oder default --
   const saved = loadFromStorage();
@@ -802,6 +793,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     deleteBtn.addEventListener("click", () => {
+      if (!confirm("Delete this list and all its tasks?")) return;
       // Remove from DOM
       header.remove();
       todoListElement.remove();
@@ -869,9 +861,7 @@ document.addEventListener("DOMContentLoaded", function () {
         "list-header-" + currentRenameListId,
       );
       const heading = header.querySelector("h3");
-      heading.textContent = `${newName} (Nr. ${
-        currentRenameListId.split("_")[1]
-      })`;
+      heading.textContent = newName;
     }
 
     renameModal.style.display = "none";
@@ -922,17 +912,13 @@ function openListModal() {
 }
 
 function showNotification(message) {
-  const notification = `
-                    <div class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg fade-in z-50">
-                        <i class="fas fa-check-circle mr-2"></i>${message}
-                    </div>
-                `;
-
-  $("body").append(notification);
-
-  setTimeout(() => {
-    notification.fadeOut(() => notification.remove());
-  }, 3000);
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.setAttribute("role", "status");
+  t.textContent = message;
+  document.body.appendChild(t);
+  setTimeout(() => t.classList.add("out"), 1800);
+  setTimeout(() => t.remove(), 2200);
 }
 
 function updateDashboard() {
@@ -977,37 +963,15 @@ document.onkeydown = function (e) {
   }
 };
 
-// Hamburger Menu functionality
-const hamburgerButton = document.querySelector(".hamburger-button");
-const mobileNav = document.querySelector(".mobile-nav");
-
-hamburgerButton.addEventListener("click", () => {
-  hamburgerButton.classList.toggle("active");
-  mobileNav.classList.toggle("active");
-});
-
-// Close mobile nav when clicking mobile new list button
-document.getElementById("mobileNewListBtn").addEventListener("click", () => {
-  openListModal();
-  hamburgerButton.classList.remove("active");
-  mobileNav.classList.remove("active");
-});
-
-// Close mobile nav when clicking outside
-document.addEventListener("click", (e) => {
-  if (
-    !e.target.closest(".mobile-nav") &&
-    !e.target.closest(".hamburger-button") &&
-    mobileNav.classList.contains("active")
-  ) {
-    hamburgerButton.classList.remove("active");
-    mobileNav.classList.remove("active");
+// Standard-Theme folgt dem Handy/System, solange nichts gespeichert ist
+(function () {
+  let saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (e) {}
+  if (!saved && window.matchMedia("(prefers-color-scheme: light)").matches) {
+    document.body.classList.add("light-mode");
   }
-});
-
-if (window.innerWidth <= 340) {
-  const saveListButton = document.querySelector(".save-list-btn");
-  if (saveListButton) {
-    saveListButton.textContent = ""; // Remove the description on mobile devices
-  }
-}
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const sync = () => meta && meta.setAttribute("content", document.body.classList.contains("light-mode") ? "#f3f4f8" : "#0e1014");
+  sync();
+  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();
