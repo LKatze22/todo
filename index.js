@@ -466,6 +466,17 @@ function createTodoList(listId) {
     <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
   </svg>`;
 
+    const duplicateBtn = document.createElement("button");
+    duplicateBtn.type = "button";
+    duplicateBtn.className = "duplicate";
+    duplicateBtn.ariaLabel = "Duplicate";
+    duplicateBtn.innerHTML = `
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <title>Duplicate</title>
+    <rect x="9" y="9" width="12" height="12" rx="2"/>
+    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>
+  </svg>`;
+
     const deleteBtn = document.createElement("button");
     deleteBtn.className = "delete";
     deleteBtn.ariaLabel = "Delete";
@@ -557,13 +568,29 @@ function createTodoList(listId) {
       if (e.key === "Enter") editBtn.click();
     });
 
+    duplicateBtn.addEventListener("click", () => {
+      // Copy goes directly below the original and starts unchecked
+      const copy = { ...todo, completed: false };
+      const position = todos.indexOf(todo) + 1;
+      todos.splice(position, 0, copy);
+      saveTodosAndList();
+
+      // Insert only the new row, so other open edits are not lost
+      const copyElement = createTodoElement(copy, position);
+      copyElement.classList.add("enter");
+      li.after(copyElement);
+      updateProgress();
+      if (document.getElementById("searchInput").value.trim()) performSearch();
+      showNotification("Task duplicated");
+    });
+
     deleteBtn.addEventListener("click", () => {
       if (li.classList.contains("removing")) return;
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       li.style.maxHeight = li.offsetHeight + "px";
       li.classList.add("removing");
       setTimeout(() => {
-        todos.splice(idx, 1);
+        todos.splice(todos.indexOf(todo), 1);
         saveTodosAndList();
         renderTodos();
       }, calm ? 0 : 260);
@@ -578,6 +605,7 @@ function createTodoList(listId) {
       prioEditSelect,
       notesToggleBtn,
       editBtn,
+      duplicateBtn,
       deleteBtn,
     );
     contentDiv.append(mainDiv, notesDiv);
