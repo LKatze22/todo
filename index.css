@@ -138,7 +138,10 @@ body.theme-anim .icon-btn svg{animation:spin .5s cubic-bezier(.2,.9,.3,1.2)}
 .spark{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;z-index:5;animation:spark .6s cubic-bezier(.1,.7,.3,1) forwards}
 .ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.25;transform:scale(0);pointer-events:none;animation:ripple .55s ease-out forwards}
 .progress-container.complete .progress-bar{background:linear-gradient(90deg,var(--ok),var(--brand),var(--ok));background-size:200% 100%;animation:shimmer 1.8s linear infinite}
-.progress-container.complete .progress-text{color:var(--ok);font-weight:600;animation:pop .4s both}
+.progress-container.complete .progress-text{color:var(--ok);font-weight:600}
+.progress-complete{display:inline-flex;align-items:center;gap:6px;line-height:1}
+.progress-complete-icon{display:block;width:20px;height:20px;flex:none}
+.progress-container.complete .progress-complete{animation:pop .4s both}
 .removing-list{overflow:hidden;pointer-events:none;animation:leaveList .34s ease-in forwards}
 .fab::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--brand);opacity:0;animation:ring 3.6s 2.5s infinite;pointer-events:none}
 .fab svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}.fab:active svg{transform:rotate(90deg)}

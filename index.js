@@ -586,14 +586,19 @@ function createTodoList(listId) {
 
     deleteBtn.addEventListener("click", () => {
       if (li.classList.contains("removing")) return;
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const calm = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
       li.style.maxHeight = li.offsetHeight + "px";
       li.classList.add("removing");
-      setTimeout(() => {
-        todos.splice(todos.indexOf(todo), 1);
-        saveTodosAndList();
-        renderTodos();
-      }, calm ? 0 : 260);
+      setTimeout(
+        () => {
+          todos.splice(todos.indexOf(todo), 1);
+          saveTodosAndList();
+          renderTodos();
+        },
+        calm ? 0 : 260,
+      );
     });
 
     mainDiv.append(
@@ -748,8 +753,17 @@ function createTodoList(listId) {
     const done = todos.filter((t) => t.completed).length;
     const percent = todos.length ? Math.round((done / todos.length) * 100) : 0;
     progressBar.style.width = percent + "%";
-    progressText.textContent = percent === 100 && todos.length ? "All done 🎉" : percent + "% erledigt";
-    progressContainer.classList.toggle("complete", percent === 100 && todos.length > 0);
+    progressText.innerHTML =
+      percent === 100 && todos.length
+        ? `<span class="progress-complete">
+            <svg xmlns="http://www.w3.org/2000/svg" class="progress-complete-icon" viewBox="0 0 24 24" height="24px" width="24px" fill="#34d399"><path d="M6.7,18L1.05,12.35l1.43-1.4L6.73,15.2l1.4,1.4L6.7,18Zm5.65,0L6.7,12.35l1.4-1.43l4.25,4.25l9.2-9.2l1.4,1.43L12.35,18Zm0-5.65l-1.43-1.4L15.88,6L17.3,7.4l-4.95,4.95Z"/></svg>
+            <span>All done!</span>
+          </span>`
+        : percent + "% done";
+    progressContainer.classList.toggle(
+      "complete",
+      percent === 100 && todos.length > 0,
+    );
   }
 
   addBtn.addEventListener("click", addTask);
@@ -1025,18 +1039,29 @@ document.onkeydown = function (e) {
 // Standard-Theme folgt dem Handy/System, solange nichts gespeichert ist
 (function () {
   let saved = null;
-  try { saved = localStorage.getItem("theme"); } catch (e) {}
+  try {
+    saved = localStorage.getItem("theme");
+  } catch (e) {}
   if (!saved && window.matchMedia("(prefers-color-scheme: light)").matches) {
     document.body.classList.add("light-mode");
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  const sync = () => meta && meta.setAttribute("content", document.body.classList.contains("light-mode") ? "#f3f4f8" : "#0e1014");
+  const sync = () =>
+    meta &&
+    meta.setAttribute(
+      "content",
+      document.body.classList.contains("light-mode") ? "#f3f4f8" : "#0e1014",
+    );
   sync();
-  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(sync).observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
 })();
 
 // --- Extra motion helpers ---
-const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Small confetti burst when a task gets checked off
 function burst(host) {
