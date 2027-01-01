@@ -78,14 +78,19 @@
     </button>
   </header>
 
-  <div class="search-container">
-    <svg class="search-svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2" />
-      <line x1="14.2" y1="14.2" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+  <label class="cir-search search-container" for="searchInput">
+    <svg class="cir-search__icon search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.34-4.34" />
     </svg>
-    <input type="search" id="searchInput" class="search-input" placeholder="Search in all lists..." autocomplete="off">
-    <button id="clearSearchBtn" class="clear-search-btn" type="button" aria-label="Suche leeren">✕</button>
-  </div>
+    <input type="search" id="searchInput" class="cir-search__field search-input" placeholder="Search in all lists..."
+      aria-label="Search in all lists" autocomplete="off">
+    <kbd class="cir-search__kbd" aria-hidden="true"><span>⌃</span><span>⌥</span><span>S</span><span
+        class="kdb-slash"></span><span>⌘</span><span>⌥</span><span>S</span></kbd>
+    <button id="clearSearchBtn" class="cir-search__clear clear-search-btn" type="button"
+      aria-label="Clear search">x</button>
+  </label>
 
   <div id="lists-container"></div>
 

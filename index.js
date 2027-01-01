@@ -230,6 +230,17 @@ function initializeSearch() {
 
   searchInput.addEventListener("input", performSearch);
   clearBtn.addEventListener("click", clearSearch);
+  document.addEventListener("keydown", (event) => {
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.altKey &&
+      !event.shiftKey &&
+      event.code === "KeyS"
+    ) {
+      event.preventDefault();
+      searchInput.focus();
+    }
+  });
 }
 
 function performSearch() {
