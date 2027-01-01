@@ -86,8 +86,11 @@
     </svg>
     <input type="search" id="searchInput" class="cir-search__field search-input" placeholder="Search in all lists..."
       aria-label="Search in all lists" autocomplete="off">
-    <kbd class="cir-search__kbd" aria-hidden="true"><span>⌃</span><span>⌥</span><span>S</span><span
-        class="kdb-slash"></span><span>⌘</span><span>⌥</span><span>S</span></kbd>
+    <kbd class="cir-search__kbd" aria-hidden="true">
+      <span class="cir-search__kbd-group"><span>Ctrl</span><span>Alt</span><span>S</span></span>
+      <span class="kdb-slash"></span>
+      <span class="cir-search__kbd-group"><span>Cmd</span><span>Alt</span><span>S</span></span>
+    </kbd>
     <button id="clearSearchBtn" class="cir-search__clear clear-search-btn" type="button"
       aria-label="Clear search">x</button>
   </label>

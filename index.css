@@ -244,13 +244,7 @@ body.light-mode .sun {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   flex: none;
-  height: 28px;
-  padding: 0 10px;
-  background: var(--surface2);
-  border: 1px solid var(--line);
-  border-radius: 8px;
   color: var(--muted);
   font:
     500 11px/1 Inter,
@@ -259,6 +253,17 @@ body.light-mode .sun {
     "Segoe UI",
     sans-serif;
   letter-spacing: 0;
+}
+
+.cir-search__kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
 .kdb-slash {
@@ -274,7 +279,7 @@ body.light-mode .sun {
   left: 50%;
   width: 2px;
   height: 27px;
-  background: currentColor;
+  background: var(--surface);
   content: "";
   transform: translate(-50%, -50%) rotate(20deg);
 }
